@@ -15,6 +15,7 @@ open class MainActivity : FlutterActivity() {
     private var penKeys: PenKeyBridge? = null
     private var honorSwipeSettings: HonorSwipeSettings? = null
     private var windows: AppWindowsChannel? = null
+    private var apkInstaller: ApkInstallerBridge? = null
 
     override fun onResume() { super.onResume(); pencilBridge?.onResume() }
     override fun onPause() { pencilBridge?.onPause(); super.onPause() }
@@ -29,6 +30,8 @@ open class MainActivity : FlutterActivity() {
         honorSwipeSettings = null
         windows?.dispose()
         windows = null
+        apkInstaller?.dispose()
+        apkInstaller = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -38,6 +41,7 @@ open class MainActivity : FlutterActivity() {
         penKeys = PenKeyBridge(flutterEngine.dartExecutor.binaryMessenger)
         honorSwipeSettings = HonorSwipeSettings(this, flutterEngine.dartExecutor.binaryMessenger)
         windows = AppWindowsChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        apkInstaller = ApkInstallerBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         // Raw Build fields; the e-ink vendor list lives in lib/features/eink.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "abelnotes/device_info")
             .setMethodCallHandler { call, result ->

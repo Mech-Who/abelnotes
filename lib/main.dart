@@ -40,6 +40,7 @@ import 'package:abelnotes/core/render/render_engine.dart';
 import 'package:abelnotes/features/eink/eink_binding.dart';
 import 'package:abelnotes/features/eink/eink_providers.dart';
 import 'package:abelnotes/features/app_update/flatpak_notice.dart';
+import 'package:abelnotes/features/app_update/github_update_notice.dart';
 import 'package:abelnotes/features/app_update/update_gate.dart';
 import 'package:abelnotes/features/app_update/web_tab_screen.dart';
 import 'package:abelnotes/features/app_update/web_update_notice.dart';
@@ -272,15 +273,17 @@ class AbelNotesApp extends ConsumerWidget {
         variant: variant,
         child: WebUpdateNotice(
           child: FlatpakUpdateNotice(
-            child: UpdateGate(
-              child: WhatsNewNotice(
-                onSupport: kSponsorLink && !sponsorOpened
-                    ? (context) => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                            builder: (_) => const SettingsScreenV2(
-                                initialSection: 'support')))
-                    : null,
-                child: const _AuthGate(),
+            child: GithubUpdateNotice(
+              child: UpdateGate(
+                child: WhatsNewNotice(
+                  onSupport: kSponsorLink && !sponsorOpened
+                      ? (context) => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const SettingsScreenV2(
+                                  initialSection: 'support')))
+                      : null,
+                  child: const _AuthGate(),
+                ),
               ),
             ),
           ),

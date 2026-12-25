@@ -37,6 +37,14 @@ class AppConfig {
   /// F-Droid build: no Google libraries, Drive signs in through the browser.
   static const bool isFossBuild = dist == 'foss';
 
+  /// GitHub repository (`owner/repo`) checked by the built-in Android
+  /// self-updater. Override at build time via
+  /// `--dart-define=GITHUB_UPDATE_REPO=owner/repo` (empty disables it).
+  static const String githubUpdateRepo = String.fromEnvironment(
+    'GITHUB_UPDATE_REPO',
+    defaultValue: 'Mech-Who/abelnotes',
+  );
+
   // ── WebDAV / Nextcloud ──
   /// The app was renamed HandWriter → AbelNotes; this used to be
   /// '/HandWriter/'. Existing installs' locally-stored `remote_path` rows
