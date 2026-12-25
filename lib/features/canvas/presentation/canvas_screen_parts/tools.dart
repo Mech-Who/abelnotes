@@ -195,6 +195,12 @@ extension _CanvasScreenTools on _CanvasScreenState {
     final l10n = AppLocalizations.of(context);
     if (_CanvasScreenState._isEraser(tool)) {
       _flash('eraser', l10n.csToolEraser);
+    } else if (tool == CanvasTool.ballpoint) {
+      _flash('ballpoint', l10n.chromeLabelBallpoint);
+    } else if (tool == CanvasTool.brush) {
+      _flash('brush', l10n.chromeLabelBrush);
+    } else if (tool == CanvasTool.calligraphy) {
+      _flash('calligraphy', l10n.chromeLabelCalligraphy);
     } else if (tool == CanvasTool.highlighter) {
       _flash('highlighter', l10n.chromeLabelHighlighter);
     } else if (tool == CanvasTool.lasso) {

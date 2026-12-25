@@ -80,7 +80,7 @@ class HwFloatingDock extends StatelessWidget {
   static const double _ruleBase = 20;
   static const double _rulePadBase = 4;
   static const double _borderBase = 1;
-  static const int _btnCount = 6;
+  static const int _btnCount = 9;
   /// Buttons stop shrinking here; narrower than that the bar scrolls.
   static const double _minScale = 0.8;
 
@@ -125,6 +125,12 @@ class HwFloatingDock extends StatelessWidget {
             _gap(isVert, context, m),
           ],
           _toolBtn(context, CanvasTool.pen, 'pen', l10n.chromeToolPen, m),
+          _toolBtn(context, CanvasTool.ballpoint, 'ballpoint',
+              l10n.chromeLabelBallpoint, m),
+          _toolBtn(context, CanvasTool.brush, 'brush',
+              l10n.chromeLabelBrush, m),
+          _toolBtn(context, CanvasTool.calligraphy, 'calligraphy',
+              l10n.chromeLabelCalligraphy, m),
           _toolBtn(context, CanvasTool.highlighter, 'highlighter',
               l10n.chromeToolHighlighter, m),
           if (showLaser)
@@ -198,6 +204,9 @@ class HwFloatingDock extends StatelessWidget {
     var off = hasGrip ? m.btn + gap : 0.0;
     final order = <List<CanvasTool>?>[
       [CanvasTool.pen],
+      [CanvasTool.ballpoint],
+      [CanvasTool.brush],
+      [CanvasTool.calligraphy],
       [CanvasTool.highlighter],
       if (showLaser) [CanvasTool.laser],
       null, // quick pens
