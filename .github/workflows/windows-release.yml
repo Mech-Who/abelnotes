@@ -1,0 +1,97 @@
+name: Windows Release
+
+# Builds the Windows x64 release bundle and publishes it to GitHub Releases.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional existing or new release tag (e.g. v0.40.2) to attach the Windows zip to'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.44.0'
+
+jobs:
+  windows-zip:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      # pdfrx ships PDFium as a native asset, not a cmake plugin — without
+      # this the bundle has no pdfium.dll and every PDF fails at runtime.
+      - run: flutter config --enable-native-assets
+      - run: flutter pub get
+
+      # Drive stays "not available in this build" when the secrets are unset.
+      - name: Build Windows release
+        run: >-
+          flutter build windows --release
+          --dart-define=GIT_COMMIT=${{ github.sha }}
+          --dart-define=GITHUB_UPDATE_REPO=${{ github.repository }}
+          --dart-define=GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          --dart-define=GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+
+      # Fails the job if PDFium or Cargokit native DLLs didn't make it into
+      # the bundle, which would otherwise only fail at runtime.
+      - name: Verify bundled native libraries
+        shell: pwsh
+        run: |
+          $release = "build/windows/x64/runner/Release"
+          $required = @(
+            "flutter_windows.dll",
+            "pdfium.dll",
+            "super_native_extensions.dll",
+            "sqlite3.dll",
+            "onenote_bridge.dll"
+          )
+          foreach ($dll in $required) {
+            if (-not (Test-Path "$release/$dll")) {
+              throw "missing $dll in $release"
+            }
+          }
+
+      - name: Package build
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath abelnotes-windows.zip -Force
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        shell: pwsh
+        run: |
+          $tag = $env:RELEASE_TAG
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag abelnotes-windows.zip --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            gh release create $tag abelnotes-windows.zip `
+              --title "AbelNotes $tag" `
+              --generate-notes
+            if ($LASTEXITCODE -ne 0) {
+              # Handle race if another release workflow created the release concurrently.
+              gh release upload $tag abelnotes-windows.zip --clobber
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: abelnotes-windows
+          path: abelnotes-windows.zip
