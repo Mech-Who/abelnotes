@@ -804,9 +804,21 @@ class _CanvasScreenState extends ConsumerState<CanvasScreen>
         : DockController.edgePosition(toolDock.edge);
     final dockInBar = dockPosition == DockPosition.bar;
     // The page chip shares the bottom edge with the dock: above it where the
-    // dock could reach the left corner (phone width, or docked to the left).
+    // dock could reach the left corner (phone width, docked to the left, or
+    // wide enough that its left edge overlaps the bottom-left page chip).
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final laserInDock =
+        ref.watch(appSettingsProvider.select((s) => s.laserInDock));
+    final availDockW = max(0.0, screenWidth - DockController.sideInset * 2);
+    final dockWidth = min(
+      HwFloatingDock.metricsFor(availDockW, extraButtons: laserInDock ? 1 : 0)
+          .extent,
+      availDockW,
+    );
+    final dockLeft =
+        DockController.sideInset + (availDockW - dockWidth) * toolDock.align;
     final chipOverDock = dockPosition == DockPosition.bottom &&
-        (phone || MediaQuery.sizeOf(context).width < 600 || toolDock.align < 0.3);
+        (phone || screenWidth < 600 || toolDock.align < 0.3 || dockLeft < 190);
     final chipBottom = chipOverDock
         ? DockController.handleInset + 62
         : DockController.handleInset + 6;

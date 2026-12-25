@@ -202,8 +202,11 @@ class DockController {
       projected.dx.clamp(0.0, max(0.0, area.width - dragSize.width)),
       projected.dy.clamp(0.0, max(0.0, area.height - dragSize.height)),
     ) + Offset(dragSize.width / 2, dragSize.height / 2);
-    // A tall dock's centre never gets near the top or bottom of a phone, so
-    // the finger decides there. A sideways throw keeps where it let go.
+    // A tall dock's centre never gets near the top or bottom of a phone, and
+    // a wide dock's centre never gets near the left or right edge, so the
+    // finger decides there. A perpendicular throw keeps where it let go.
+    final fingerX = _finger.dx +
+        (v.dx.abs() > v.dy.abs() ? hwProject(v.dx) : 0);
     final fingerY = _finger.dy +
         (v.dy.abs() > v.dx.abs() ? hwProject(v.dy) : 0);
     // Dropped on the top bar: dock inside it, if the window is wide enough.
@@ -215,18 +218,27 @@ class DockController {
       return;
     }
     // Snap to whichever of the four edges the dock's centre is nearest.
-    final dLeft = center.dx;
-    final dRight = area.width - center.dx;
+    // When a wide horizontal dock spans the full width, its centre is pinned
+    // near the middle of the screen, so use the finger's X position instead.
+    final pinnedHoriz = area.width - dragSize.width <= sideInset * 2 + 1;
+    final dLeft = pinnedHoriz ? fingerX : center.dx;
+    final dRight = pinnedHoriz ? area.width - fingerX : area.width - center.dx;
     final dTop = center.dy;
     final dBottom = area.height - center.dy;
     final nearest = [dLeft, dRight, dTop, dBottom].reduce(min);
 
     final String edge;
     final double align;
-    if (nearest == dTop || fingerY < topInset + 8) {
+    if (fingerY < topInset + 8) {
       edge = 'top';
       align = _spanFraction(center.dx, sideInset, area.width - sideInset);
-    } else if (nearest == dBottom || fingerY > area.height - stripInset) {
+    } else if (fingerY > area.height - stripInset) {
+      edge = 'bottom';
+      align = _spanFraction(center.dx, sideInset, area.width - sideInset);
+    } else if (nearest == dTop) {
+      edge = 'top';
+      align = _spanFraction(center.dx, sideInset, area.width - sideInset);
+    } else if (nearest == dBottom) {
       edge = 'bottom';
       align = _spanFraction(center.dx, sideInset, area.width - sideInset);
     } else if (nearest == dLeft) {
