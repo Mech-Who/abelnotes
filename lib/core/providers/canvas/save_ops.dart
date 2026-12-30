@@ -87,7 +87,7 @@ extension CanvasSaveOps on CanvasNotifier {
     _records.forgetLocalOnly(notebookId);
     final st = _core.state;
     if (st != null && st.metadata.id == notebookId) {
-      unawaited(_records.isLocalOnly(notebookId).then((v) => keptLocal.value =
+      unawaited(_records.isSyncBlocked(notebookId).then((v) => keptLocal.value =
           v || (_ref.read(syncServiceProvider)?.isOffline ?? true)));
     }
   }

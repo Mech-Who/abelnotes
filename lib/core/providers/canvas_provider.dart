@@ -162,6 +162,7 @@ class CanvasNotifier extends StateNotifier<CanvasState?> implements CanvasCore {
     isPreview: () => _preview,
     isBusy: () => _isInteractingRecent || _penOrEraserDown,
     afterPull: compactIfGateClosed,
+    pushNow: save,
   );
   late final SyncPush _push = SyncPush(
     this,
@@ -174,6 +175,7 @@ class CanvasNotifier extends StateNotifier<CanvasState?> implements CanvasCore {
     remoteSaveInFlight: remoteSaveInFlight,
     keptLocal: keptLocal,
     pullRemoteChanges: () => _pull.pullRemoteChanges(),
+    requestSave: save,
   );
   late final SaveFlow _saveFlow = SaveFlow(
     this,
@@ -417,8 +419,17 @@ class CanvasNotifier extends StateNotifier<CanvasState?> implements CanvasCore {
       _sync.consecutiveFailedPulls = 0;
       _sync.pullUnreachable = false;
       _status.recompute();
-      _push.retryUnpushed();
+      final settings = _ref.read(appSettingsProvider);
+      if (settings.syncPolicy.syncOnReconnect &&
+          settings.allowsSyncForNotebook(state!.metadata.id)) {
+        _push.retryUnpushed(forceSave: true);
+        unawaited(_pull.pullRemoteChanges().catchError((Object _) {}));
+      }
     });
+    _ref.listen(
+      appSettingsProvider.select((s) => (s.syncPolicy, s.folderDoc)),
+      (_, __) => refreshSyncPolicy(),
+    );
   }
   /// Pan for [page] (default: the current one) at [zoom]: centred across,
   /// and down the screen centred when it fits, else top edge at the top.

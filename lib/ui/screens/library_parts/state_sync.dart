@@ -31,6 +31,8 @@ extension _LibrarySync on _LibraryScreenV2State {
     if (!mounted || _bgSyncInFlight) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
     if (ref.read(remoteStoreProvider) == null) return;
+    final policy = ref.read(appSettingsProvider).syncPolicy;
+    if (!policy.enabled || policy.isManualOnly) return;
     final notifier = ref.read(notebookListProvider.notifier);
     if (notifier.isSyncing.value) return; // a visible sync is already running
     _bgSyncInFlight = true;
@@ -175,10 +177,15 @@ extension _LibrarySync on _LibraryScreenV2State {
       // The 5-minute tick skips while a notebook is open, so a session spent
       // in the editor would otherwise never retry pending uploads.
       final notifier = ref.read(notebookListProvider.notifier);
-      unawaited(notifier
-          .refresh()
-          .then((_) => notifier.retryPendingUploads())
-          .catchError((Object _) {}));
+      final policy = ref.read(appSettingsProvider).syncPolicy;
+      if (policy.enabled && policy.syncOnClose) {
+        unawaited(notifier
+            .refresh()
+            .then((_) => notifier.retryPendingUploads())
+            .catchError((Object _) {}));
+      } else {
+        unawaited(notifier.reloadFromLocal());
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

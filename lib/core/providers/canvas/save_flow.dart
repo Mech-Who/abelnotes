@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 import 'package:abelnotes/core/notebook/page_transfer.dart';
+import 'package:abelnotes/core/providers/app_settings_provider.dart';
 import 'package:abelnotes/core/providers/canvas/canvas_core.dart';
 import 'package:abelnotes/core/providers/canvas/disk_pages.dart';
 import 'package:abelnotes/core/providers/canvas/notebook_save.dart';
@@ -470,7 +471,8 @@ class SaveFlow {
   Future<void> flushPendingWork(
       {bool compact = false,
       int compactFrom = 1,
-      bool abandonPull = false}) async {
+      bool abandonPull = false,
+      bool? pushRemote}) async {
     _thumbnails.flush();
     _sync.pullLoopOn = false;
     _sync.pullTimer?.cancel();
@@ -494,7 +496,14 @@ class SaveFlow {
     }
     _sync.pendingPulledLocalSave = null;
 
-    if (compact &&
+    final settings = _core.ref.read(appSettingsProvider);
+    final openId = _core.state?.metadata.id;
+    final allowPush = (pushRemote ?? settings.syncPolicy.syncOnClose) &&
+        openId != null &&
+        settings.allowsSyncForNotebook(openId);
+
+    if (allowPush &&
+        compact &&
         StrokeOps.writing &&
         !_save.discardRequested &&
         _core.state != null) {
@@ -517,7 +526,10 @@ class SaveFlow {
 
     // Edits since the last autosave go up as well, not only to disk:
     // leaving no longer waits for a "save before leaving?" answer.
-    if (!_save.discardRequested && (_core.state?.isDirty ?? false)) {
+    // Respects SyncPolicy.syncOnClose and notebook sync scope.
+    if (allowPush &&
+        !_save.discardRequested &&
+        (_core.state?.isDirty ?? false)) {
       try {
         await save();
       } catch (_) {}

@@ -57,6 +57,7 @@ class FolderSyncController {
     final settings = _ref.read(appSettingsProvider.notifier);
     await settings.ready;
     final s = _ref.read(appSettingsProvider);
+    if (!s.syncPolicy.enabled) return;
     final result = await FolderSyncService(remote).sync(
       local: s.folderDoc,
       dirty: s.folderDirty,

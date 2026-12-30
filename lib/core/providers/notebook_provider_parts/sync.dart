@@ -48,6 +48,10 @@ extension NotebookListSync on NotebookListNotifier {
   /// Pull what the server has, then push what is waiting.
   Future<void> syncNow({bool showProgress = true}) async {
     if (isSyncing.value) return;
+    if (!_ref.read(appSettingsProvider).syncPolicy.enabled) {
+      await _loadFromLocalDb(_ref.read(fileServiceProvider));
+      return;
+    }
     await refresh(showProgress: showProgress);
     // Each waiting upload would go through its own timeouts.
     if (!mounted || serverUnreachable.value) return;
@@ -61,6 +65,7 @@ extension NotebookListSync on NotebookListNotifier {
   /// The server half of [refresh]. Never throws: it sets the notices itself,
   /// also when [refresh] stopped waiting for it.
   Future<void> _syncRemote(FileService fileService) async {
+    if (!_ref.read(appSettingsProvider).syncPolicy.enabled) return;
     try {
       // Encryption turned on or off elsewhere switches the store first.
       final e2e = _ref.read(e2eControllerProvider);

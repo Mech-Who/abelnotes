@@ -1232,6 +1232,10 @@ class _SyncSection extends ConsumerWidget {
           Text(l10n.setSyncOneBackendNote,
               style: TextStyle(fontSize: 12, color: p.ink3, height: 1.5)),
         ],
+        if (connected || driveSyncing) ...[
+          const SizedBox(height: 24),
+          const _SyncPolicyBlock(),
+        ],
         const E2eSettingsBlock(),
       ],
     );
@@ -1332,6 +1336,357 @@ class _SyncSection extends ConsumerWidget {
     // to onboarding (the user still has their local notebooks).
     await credentials.logout();
     await localMode.enable();
+  }
+}
+
+class _SyncPolicyBlock extends ConsumerStatefulWidget {
+  const _SyncPolicyBlock();
+
+  @override
+  ConsumerState<_SyncPolicyBlock> createState() => _SyncPolicyBlockState();
+}
+
+class _SyncPolicyBlockState extends ConsumerState<_SyncPolicyBlock> {
+  late final TextEditingController _intervalCtrl;
+  late final FocusNode _intervalFocus;
+
+  @override
+  void initState() {
+    super.initState();
+    final secs = ref.read(appSettingsProvider).syncPolicy.clampedIntervalSeconds;
+    _intervalCtrl = TextEditingController(text: '$secs');
+    _intervalFocus = FocusNode()..addListener(_onIntervalFocusChanged);
+  }
+
+  @override
+  void dispose() {
+    _intervalFocus.removeListener(_onIntervalFocusChanged);
+    _intervalFocus.dispose();
+    _intervalCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onIntervalFocusChanged() {
+    if (!_intervalFocus.hasFocus) _commitInterval();
+  }
+
+  void _commitInterval() {
+    final parsed = int.tryParse(_intervalCtrl.text.trim());
+    final current =
+        ref.read(appSettingsProvider).syncPolicy.clampedIntervalSeconds;
+    final next = (parsed ?? current)
+        .clamp(SyncPolicy.minIntervalSeconds, SyncPolicy.maxIntervalSeconds);
+    if (_intervalCtrl.text != '$next') {
+      _intervalCtrl.text = '$next';
+      _intervalCtrl.selection =
+          TextSelection.collapsed(offset: _intervalCtrl.text.length);
+    }
+    if (next != current) {
+      ref
+          .read(appSettingsProvider.notifier)
+          .updateSyncPolicy((p) => p.copyWith(intervalSeconds: next));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HwThemeScope.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(appSettingsProvider);
+    final policy = settings.syncPolicy;
+    final notifier = ref.read(appSettingsProvider.notifier);
+
+    if (!_intervalFocus.hasFocus &&
+        _intervalCtrl.text != '${policy.clampedIntervalSeconds}') {
+      _intervalCtrl.text = '${policy.clampedIntervalSeconds}';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.setSyncPolicyTitle,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: p.ink0,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _Row(
+          title: l10n.setSyncEnabled,
+          sub: l10n.setSyncEnabledSub,
+          control: HwSwitch(
+            value: policy.enabled,
+            onChanged: (v) =>
+                notifier.updateSyncPolicy((cur) => cur.copyWith(enabled: v)),
+          ),
+        ),
+        if (policy.enabled) ...[
+          _Row(
+            title: l10n.setSyncFrequency,
+            sub: l10n.setSyncFrequencySub,
+            control: HwSegmented<SyncFrequencyMode>(
+              segments: [
+                HwSegment(SyncFrequencyMode.realtime, l10n.setSyncFreqRealtime),
+                HwSegment(SyncFrequencyMode.interval, l10n.setSyncFreqInterval),
+                HwSegment(SyncFrequencyMode.manual, l10n.setSyncFreqManual),
+              ],
+              selected: policy.frequencyMode,
+              onChanged: (v) => notifier
+                  .updateSyncPolicy((cur) => cur.copyWith(frequencyMode: v)),
+            ),
+          ),
+          if (policy.frequencyMode == SyncFrequencyMode.interval)
+            _Row(
+              title: l10n.setSyncIntervalSeconds,
+              sub: l10n.setSyncIntervalSecondsSub,
+              control: SizedBox(
+                width: 112,
+                child: TextField(
+                  controller: _intervalCtrl,
+                  focusNode: _intervalFocus,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.right,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(4),
+                  ],
+                  style: TextStyle(fontSize: 14, color: p.ink0),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 8),
+                    suffixText: ' ${l10n.setSyncIntervalUnit}',
+                    suffixStyle: TextStyle(fontSize: 12, color: p.ink2),
+                    filled: true,
+                    fillColor: p.paper0,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(HwTheme.rSm),
+                      borderSide: BorderSide(color: p.paper3),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(HwTheme.rSm),
+                      borderSide: BorderSide(color: p.paper3),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(HwTheme.rSm),
+                      borderSide: BorderSide(color: p.accent),
+                    ),
+                  ),
+                  onChanged: (text) {
+                    final v = int.tryParse(text.trim());
+                    if (v != null &&
+                        v >= SyncPolicy.minIntervalSeconds &&
+                        v <= SyncPolicy.maxIntervalSeconds) {
+                      notifier.updateSyncPolicy(
+                          (cur) => cur.copyWith(intervalSeconds: v));
+                    }
+                  },
+                  onSubmitted: (_) => _commitInterval(),
+                ),
+              ),
+            ),
+          _Row(
+            title: l10n.setSyncOnOpen,
+            sub: l10n.setSyncOnOpenSub,
+            control: HwSwitch(
+              value: policy.syncOnOpen,
+              onChanged: (v) => notifier
+                  .updateSyncPolicy((cur) => cur.copyWith(syncOnOpen: v)),
+            ),
+          ),
+          _Row(
+            title: l10n.setSyncOnClose,
+            sub: l10n.setSyncOnCloseSub,
+            control: HwSwitch(
+              value: policy.syncOnClose,
+              onChanged: (v) => notifier
+                  .updateSyncPolicy((cur) => cur.copyWith(syncOnClose: v)),
+            ),
+          ),
+          _Row(
+            title: l10n.setSyncOnReconnect,
+            sub: l10n.setSyncOnReconnectSub,
+            control: HwSwitch(
+              value: policy.syncOnReconnect,
+              onChanged: (v) => notifier
+                  .updateSyncPolicy((cur) => cur.copyWith(syncOnReconnect: v)),
+            ),
+          ),
+          _Row(
+            title: l10n.setSyncScope,
+            sub: l10n.setSyncScopeSub,
+            control: HwSegmented<SyncScopeMode>(
+              segments: [
+                HwSegment(SyncScopeMode.all, l10n.setSyncScopeAll),
+                HwSegment(SyncScopeMode.folders, l10n.setSyncScopeFolders),
+                HwSegment(SyncScopeMode.notebooks, l10n.setSyncScopeNotebooks),
+              ],
+              selected: policy.scopeMode,
+              onChanged: (v) => notifier
+                  .updateSyncPolicy((cur) => cur.copyWith(scopeMode: v)),
+            ),
+          ),
+          if (policy.scopeMode == SyncScopeMode.folders)
+            _buildFolderScopePicker(context, settings, policy),
+          if (policy.scopeMode == SyncScopeMode.notebooks)
+            _buildNotebookScopePicker(context, policy),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildFolderScopePicker(
+    BuildContext context,
+    AppSettings settings,
+    SyncPolicy policy,
+  ) {
+    final p = HwThemeScope.of(context);
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(appSettingsProvider.notifier);
+    final items = <(String id, String label)>[
+      (SyncPolicy.unfiledFolderId, l10n.setSyncScopeUnfiled),
+      for (final f in settings.folders) (f.id, f.name),
+    ];
+
+    void toggle(String id) {
+      final next = Set<String>.from(policy.scopeFolderIds);
+      if (!next.remove(id)) next.add(id);
+      notifier.updateSyncPolicy((cur) => cur.copyWith(scopeFolderIds: next));
+    }
+
+    return _scopeCard(
+      p: p,
+      header: l10n.setSyncScopeSelectedCount(policy.scopeFolderIds.length),
+      emptyText: l10n.setSyncScopeEmptyFolders,
+      items: [
+        for (final item in items)
+          _ScopeCheckTile(
+            label: item.$2,
+            checked: policy.scopeFolderIds.contains(item.$1),
+            onTap: () => toggle(item.$1),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildNotebookScopePicker(BuildContext context, SyncPolicy policy) {
+    final p = HwThemeScope.of(context);
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(appSettingsProvider.notifier);
+    final notebooks = ref.watch(notebookListProvider).valueOrNull ?? const [];
+
+    void toggle(String id) {
+      final next = Set<String>.from(policy.scopeNotebookIds);
+      if (!next.remove(id)) next.add(id);
+      notifier.updateSyncPolicy((cur) => cur.copyWith(scopeNotebookIds: next));
+    }
+
+    return _scopeCard(
+      p: p,
+      header: l10n.setSyncScopeSelectedCount(policy.scopeNotebookIds.length),
+      emptyText: l10n.setSyncScopeEmptyNotebooks,
+      items: [
+        for (final nb in notebooks)
+          _ScopeCheckTile(
+            label: nb.metadata.title,
+            checked: policy.scopeNotebookIds.contains(nb.metadata.id),
+            onTap: () => toggle(nb.metadata.id),
+          ),
+      ],
+    );
+  }
+
+  Widget _scopeCard({
+    required HwPalette p,
+    required String header,
+    required String emptyText,
+    required List<Widget> items,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(top: 12, bottom: 8),
+      decoration: BoxDecoration(
+        color: p.paper0,
+        border: Border.all(color: p.paper3),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+            child: Text(
+              header,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: p.ink2,
+              ),
+            ),
+          ),
+          if (items.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+              child: Text(
+                emptyText,
+                style: TextStyle(fontSize: 13, color: p.ink3),
+              ),
+            )
+          else
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240),
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(bottom: 6),
+                children: items,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScopeCheckTile extends StatelessWidget {
+  final String label;
+  final bool checked;
+  final VoidCallback onTap;
+
+  const _ScopeCheckTile({
+    required this.label,
+    required this.checked,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HwThemeScope.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          children: [
+            Checkbox(
+              value: checked,
+              onChanged: (_) => onTap(),
+              visualDensity: VisualDensity.compact,
+              activeColor: p.accent,
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, color: p.ink0),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

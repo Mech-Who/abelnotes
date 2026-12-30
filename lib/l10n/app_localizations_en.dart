@@ -5037,4 +5037,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String rvToCheck(int count) {
     return '$count to check';
   }
+
+  @override
+  String get setSyncPolicyTitle => 'Sync schedule & scope';
+
+  @override
+  String get setSyncEnabled => 'Enable sync';
+
+  @override
+  String get setSyncEnabledSub =>
+      'Turn off to pause all remote sync without disconnecting your account. Edits stay saved locally.';
+
+  @override
+  String get setSyncFrequency => 'Sync frequency';
+
+  @override
+  String get setSyncFrequencySub =>
+      'Controls how often edits sync over the network. Local saves remain immediate so strokes are never lost.';
+
+  @override
+  String get setSyncFreqRealtime => 'Real-time';
+
+  @override
+  String get setSyncFreqInterval => 'Interval';
+
+  @override
+  String get setSyncFreqManual => 'Manual only';
+
+  @override
+  String get setSyncIntervalSeconds => 'Sync interval (seconds)';
+
+  @override
+  String get setSyncIntervalSecondsSub =>
+      'Batch edits and sync every N seconds (1–3600 s) to reduce battery drain and device heat.';
+
+  @override
+  String get setSyncIntervalUnit => 's';
+
+  @override
+  String get setSyncOnOpen => 'Sync when opening a notebook';
+
+  @override
+  String get setSyncOnOpenSub =>
+      'Pull remote updates and upload pending edits when opening or reopening a notebook.';
+
+  @override
+  String get setSyncOnClose => 'Sync when closing or backgrounding';
+
+  @override
+  String get setSyncOnCloseSub =>
+      'Upload unsynced changes when leaving a notebook or switching apps.';
+
+  @override
+  String get setSyncOnReconnect => 'Sync on reconnect or resume';
+
+  @override
+  String get setSyncOnReconnectSub =>
+      'Sync once when connectivity returns or the app comes back to the foreground.';
+
+  @override
+  String get setSyncScope => 'Sync scope';
+
+  @override
+  String get setSyncScopeSub =>
+      'Choose which notebooks sync on this device. Excluded notebooks stay local and are never removed by remote sync.';
+
+  @override
+  String get setSyncScopeAll => 'All';
+
+  @override
+  String get setSyncScopeFolders => 'Folders';
+
+  @override
+  String get setSyncScopeNotebooks => 'Notebooks';
+
+  @override
+  String get setSyncScopeUnfiled => 'Unfiled notebooks';
+
+  @override
+  String get setSyncScopeEmptyFolders => 'No folders yet.';
+
+  @override
+  String get setSyncScopeEmptyNotebooks => 'No notebooks available.';
+
+  @override
+  String setSyncScopeSelectedCount(int count) {
+    return '$count selected';
+  }
 }

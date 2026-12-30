@@ -20,6 +20,8 @@ extension NotebookListSyncWithServer on NotebookListNotifier {
       return;
     }
     root = await _adoptLegacyRoots(remote, root);
+    final settings = _ref.read(appSettingsProvider);
+    if (!settings.syncPolicy.enabled) return;
     unawaited(_ref.read(folderSyncProvider).sync(root: root));
     final remoteFiles = SyncService.notebooksIn(root);
     debugPrint('[Library] PROPFIND returned ${remoteFiles.length} notebooks');
@@ -106,6 +108,13 @@ extension NotebookListSyncWithServer on NotebookListNotifier {
 
       final localRow = localByPath[stem];
       final localEtag = localRow?['etag'] as String?;
+
+      // Exclude notebooks outside the user's configured sync scope from
+      // automatic download so out-of-scope content uses no network/battery.
+      final scopedId = (localRow?['id'] as String?) ?? fileId;
+      if (scopedId != null && !settings.allowsSyncForNotebook(scopedId)) {
+        continue;
+      }
 
       // This device was told not to keep this notebook. It stays a stub card
       // until the user opens it; the opener downloads on demand.
@@ -254,6 +263,8 @@ extension NotebookListSyncWithServer on NotebookListNotifier {
       final remotePath = '${AppConfig.defaultRemotePath}${file.name}';
       final localRow = localByPath[AppConfig.notebookStem(remotePath)];
       if (localRow == null) continue;
+      final rowId = localRow['id'] as String?;
+      if (rowId != null && !settings.allowsSyncForNotebook(rowId)) continue;
       final localEtag = localRow['etag'] as String?;
       if (localEtag == null || localEtag != file.version) continue;
       // Only ETag-unchanged notebooks that we didn't already redownload.
@@ -329,13 +340,15 @@ extension NotebookListSyncWithServer on NotebookListNotifier {
     // library: the listing is stale, nothing is gone.
     final gone = localRows.where((row) {
       final rp = row['remote_path'] as String? ?? '';
+      final id = row['id'] as String;
       return rp.isNotEmpty &&
           row['sync_status'] == 'synced' &&
           (row['local_only'] as int? ?? 0) != 1 &&
+          settings.allowsSyncForNotebook(id) &&
           !seenRemotePaths.contains(AppConfig.notebookStem(rp)) &&
           // Whatever its name, a file with its id means it is still there.
           !root.any(
-              (i) => !i.isDirectory && i.name.contains(row['id'] as String));
+              (i) => !i.isDirectory && i.name.contains(id));
     }).toList();
     if (gone.isNotEmpty && await e2e.changedSince(e2eGen)) {
       debugPrint('[Library] Encryption changed during sync: '

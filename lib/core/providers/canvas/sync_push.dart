@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:abelnotes/config/app_config.dart';
+import 'package:abelnotes/core/providers/app_settings_provider.dart';
 import 'package:abelnotes/core/providers/canvas/canvas_core.dart';
 import 'package:abelnotes/core/providers/canvas/disk_pages.dart';
 import 'package:abelnotes/core/providers/canvas/notebook_save.dart';
@@ -39,9 +40,11 @@ class SyncPush {
     required this.remoteSaveInFlight,
     required this.keptLocal,
     required Future<void> Function() pullRemoteChanges,
+    required Future<void> Function() requestSave,
   })  : _save = save,
         _pdfSources = pdfSources,
-        _pullRemoteChanges = pullRemoteChanges;
+        _pullRemoteChanges = pullRemoteChanges,
+        _requestSave = requestSave;
 
   final CanvasCore _core;
   final SyncSession _sync;
@@ -51,6 +54,7 @@ class SyncPush {
   final NotebookSave _save;
   final PdfSources _pdfSources;
   final Future<void> Function() _pullRemoteChanges;
+  final Future<void> Function() _requestSave;
 
   /// An upload is running: isDirty is cleared before it starts, so without
   /// this the pill read "synced" for the whole upload.
@@ -79,12 +83,19 @@ class SyncPush {
 
   /// Re-runs the save for what a failed upload left behind. A failed save
   /// clears isDirty, so nothing else would retry until the next edit.
-  void retryUnpushed() {
+  void retryUnpushed({bool forceSave = false}) {
     _sync.remoteRetryTimer?.cancel();
     _sync.remoteRetryTimer = null;
     final st = state;
-    if (_core.isDisposed || st == null || st.isDirty || !_hasUnpushed()) return;
-    state = st.copyWith(isDirty: true); // the editor autosaves on this edge
+    if (_core.isDisposed || st == null || !_hasUnpushed()) return;
+    final settings = _core.ref.read(appSettingsProvider);
+    if (!settings.allowsSyncForNotebook(st.metadata.id)) return;
+    if (!st.isDirty) {
+      state = st.copyWith(isDirty: true); // the editor autosaves on this edge
+    }
+    if (forceSave || !settings.syncPolicy.isRealtime) {
+      unawaited(_requestSave().catchError((Object _) {}));
+    }
   }
 
   /// Records what the server did not get, so that reopening pushes it: the
@@ -114,6 +125,8 @@ class SyncPush {
   void scheduleRemoteRetry() {
     if (_core.isDisposed) return;
     _sync.remoteRetryTimer?.cancel();
+    final policy = _core.ref.read(appSettingsProvider).syncPolicy;
+    if (!policy.enabled || policy.isManualOnly) return;
     final secs = (15 * (1 << (_sync.consecutiveSyncFailures - 1).clamp(0, 5)))
         .clamp(15, 300);
     _sync.remoteRetryTimer = Timer(Duration(seconds: secs), retryUnpushed);
@@ -125,9 +138,12 @@ class SyncPush {
     final wasFailing =
         _sync.consecutiveSyncFailures > 0 || _sync.pullUnreachable;
     _sync.pullUnreachable = false;
+    final policy = _core.ref.read(appSettingsProvider).syncPolicy;
     if (_sync.consecutiveSyncFailures > 0) {
       _sync.consecutiveSyncFailures = 0;
-      retryUnpushed();
+      if (policy.syncOnReconnect) {
+        retryUnpushed(forceSave: true);
+      }
     }
     if (wasFailing) _status.recompute();
   }
@@ -585,7 +601,7 @@ class SyncPush {
     final mergedDeletedAssets =
         _sync.pendingAssetDeletes.take(deleteBatchPerSave).toList();
 
-    if (syncService.isOffline || await _records.isLocalOnly(updatedMeta.id)) {
+    if (syncService.isOffline || await _records.isSyncBlocked(updatedMeta.id)) {
       debugPrint('[Canvas] Skipping delta sync for ${updatedMeta.id} — '
           'notebook is kept on this device only');
       // Remember what the server never got: reconnecting or resuming sync

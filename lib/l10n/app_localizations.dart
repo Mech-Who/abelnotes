@@ -8049,6 +8049,162 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count} da controllare'**
   String rvToCheck(int count);
+
+  /// No description provided for @setSyncPolicyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Frequenza e ambito di sincronizzazione'**
+  String get setSyncPolicyTitle;
+
+  /// No description provided for @setSyncEnabled.
+  ///
+  /// In it, this message translates to:
+  /// **'Abilita sincronizzazione'**
+  String get setSyncEnabled;
+
+  /// No description provided for @setSyncEnabledSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Disattiva per sospendere tutta la sincronizzazione remota senza disconnettere l\'account. Le modifiche restano salvate in locale.'**
+  String get setSyncEnabledSub;
+
+  /// No description provided for @setSyncFrequency.
+  ///
+  /// In it, this message translates to:
+  /// **'Frequenza di sincronizzazione'**
+  String get setSyncFrequency;
+
+  /// No description provided for @setSyncFrequencySub.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla la cadenza di rete durante la scrittura. Il salvataggio locale resta immediato.'**
+  String get setSyncFrequencySub;
+
+  /// No description provided for @setSyncFreqRealtime.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempo reale'**
+  String get setSyncFreqRealtime;
+
+  /// No description provided for @setSyncFreqInterval.
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo'**
+  String get setSyncFreqInterval;
+
+  /// No description provided for @setSyncFreqManual.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo manuale'**
+  String get setSyncFreqManual;
+
+  /// No description provided for @setSyncIntervalSeconds.
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo di sincronizzazione (secondi)'**
+  String get setSyncIntervalSeconds;
+
+  /// No description provided for @setSyncIntervalSecondsSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Raggruppa le modifiche e sincronizza ogni N secondi (1–3600 s) per ridurre consumo batteria e calore.'**
+  String get setSyncIntervalSecondsSub;
+
+  /// No description provided for @setSyncIntervalUnit.
+  ///
+  /// In it, this message translates to:
+  /// **'s'**
+  String get setSyncIntervalUnit;
+
+  /// No description provided for @setSyncOnOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizza all\'apertura del taccuino'**
+  String get setSyncOnOpen;
+
+  /// No description provided for @setSyncOnOpenSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica le modifiche remote e invia quelle in sospeso quando apri o riapri un taccuino.'**
+  String get setSyncOnOpenSub;
+
+  /// No description provided for @setSyncOnClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizza alla chiusura o in background'**
+  String get setSyncOnClose;
+
+  /// No description provided for @setSyncOnCloseSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia le modifiche non sincronizzate quando esci dal taccuino o metti l\'app in background.'**
+  String get setSyncOnCloseSub;
+
+  /// No description provided for @setSyncOnReconnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizza alla riconnessione o ripresa'**
+  String get setSyncOnReconnect;
+
+  /// No description provided for @setSyncOnReconnectSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizza una volta quando torna la connessione o l\'app torna in primo piano.'**
+  String get setSyncOnReconnectSub;
+
+  /// No description provided for @setSyncScope.
+  ///
+  /// In it, this message translates to:
+  /// **'Ambito di sincronizzazione'**
+  String get setSyncScope;
+
+  /// No description provided for @setSyncScopeSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli quali taccuini sincronizzare su questo dispositivo. Quelli esclusi restano solo in locale.'**
+  String get setSyncScopeSub;
+
+  /// No description provided for @setSyncScopeAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get setSyncScopeAll;
+
+  /// No description provided for @setSyncScopeFolders.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartelle'**
+  String get setSyncScopeFolders;
+
+  /// No description provided for @setSyncScopeNotebooks.
+  ///
+  /// In it, this message translates to:
+  /// **'Taccuini'**
+  String get setSyncScopeNotebooks;
+
+  /// No description provided for @setSyncScopeUnfiled.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza cartella'**
+  String get setSyncScopeUnfiled;
+
+  /// No description provided for @setSyncScopeEmptyFolders.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna cartella creata.'**
+  String get setSyncScopeEmptyFolders;
+
+  /// No description provided for @setSyncScopeEmptyNotebooks.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun taccuino disponibile.'**
+  String get setSyncScopeEmptyNotebooks;
+
+  /// No description provided for @setSyncScopeSelectedCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} selezionati'**
+  String setSyncScopeSelectedCount(int count);
 }
 
 class _AppLocalizationsDelegate

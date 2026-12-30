@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:abelnotes/core/providers/app_settings_provider.dart';
 import 'package:abelnotes/core/providers/canvas/canvas_core.dart';
 import 'package:abelnotes/core/providers/canvas/sync_session.dart';
 import 'package:abelnotes/core/providers/notebook_provider.dart'
@@ -63,6 +64,15 @@ class SyncRecords {
 
   void markLocalOnly(String id) => _localOnlyCache[id] = true;
   void forgetLocalOnly(String id) => _localOnlyCache.remove(id);
+
+  /// True when [notebookId] must not sync to the remote server, either
+  /// because of its per-notebook `local_only` DB flag or because of the
+  /// device's [SyncPolicy] (global toggle / folder or notebook scope).
+  Future<bool> isSyncBlocked(String notebookId) async {
+    final settings = _core.ref.read(appSettingsProvider);
+    if (!settings.allowsSyncForNotebook(notebookId)) return true;
+    return isLocalOnly(notebookId);
+  }
 
   /// Keeps the last server-confirmed page list and metadata across closing
   /// the notebook. Written once: later failures share the same baseline.

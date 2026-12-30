@@ -22,6 +22,7 @@ extension NotebookListUpload on NotebookListNotifier {
     FileService fileService,
     String id,
   ) async {
+    if (!_ref.read(appSettingsProvider).allowsSyncForNotebook(id)) return;
     if (!_rootUploadsInFlight.add(id)) return;
     try {
       final row = await fileService.getNotebookMeta(id);
@@ -375,11 +376,14 @@ extension NotebookListUpload on NotebookListNotifier {
       '[Retry] ${dirtyRows.length} pending notebooks to re-upload',
     ));
 
+    final settings = _ref.read(appSettingsProvider);
+    if (!settings.syncPolicy.enabled) return;
     for (final row in dirtyRows) {
       final id = row['id'] as String?;
       final remotePath = row['remote_path'] as String?;
       if (id == null || remotePath == null || remotePath.isEmpty) continue;
       if (isDeletedHere(id)) continue;
+      if (!settings.allowsSyncForNotebook(id)) continue;
 
       // ── SAFETY: never retry-upload a notebook whose delta folder is
       // alive on the server. Re-uploading ALL pages as 'dirty' would

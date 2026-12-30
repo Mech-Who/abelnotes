@@ -39,8 +39,15 @@ extension CanvasOpenOps on CanvasNotifier {
       // Kept on this device or offline: nothing can go up, a save would only
       // rewrite the files and bump the modified time on every open.
       if (keptLocal.value) return;
-      if (st != null && st.metadata.id == notebookId && !st.isDirty) {
-        _core.state = st.copyWith(isDirty: true);
+      final settings = _ref.read(appSettingsProvider);
+      if (!settings.allowsSyncForNotebook(notebookId)) return;
+      if (st != null && st.metadata.id == notebookId) {
+        if (!st.isDirty) _core.state = st.copyWith(isDirty: true);
+        // Outside real-time mode, marking isDirty only triggers local write;
+        // push immediately on open when syncOnOpen is enabled.
+        if (settings.syncPolicy.syncOnOpen && !settings.syncPolicy.isRealtime) {
+          unawaited(save().catchError((Object _) {}));
+        }
       }
     }));
   }
@@ -340,7 +347,7 @@ extension CanvasOpenOps on CanvasNotifier {
     remoteSaveInFlight.value = false;
     keptLocal.value = _preview ||
         (_ref.read(syncServiceProvider)?.isOffline ?? true) ||
-        await _records.isLocalOnly(metadata.id);
+        await _records.isSyncBlocked(metadata.id);
     // Hold the same ref — _sync.lastSyncedPages is a dirty-detection sidetable
     // (we only ever read identity via `identical(s.pages[k], _sync.lastSyncedPages[k])`),
     // and `pages` itself is treated as immutable: every edit replaces it
@@ -406,7 +413,8 @@ extension CanvasOpenOps on CanvasNotifier {
       _sync.baselineLoad = _records.loadBaseline(metadata.id);
       _records.loadPending(metadata.id,
           commitWaits: _push.scheduleMetaCommitRetry);
-      _pullLoop.start();
+      _pullLoop.start(
+          immediate: _ref.read(appSettingsProvider).syncPolicy.syncOnOpen);
     }
 
     // If there's a cross-notebook clipboard pending, apply it to this canvas

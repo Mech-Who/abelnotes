@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:abelnotes/config/app_config.dart';
 import 'package:abelnotes/core/e2e/e2e_controller.dart' show E2eMode;
 import 'package:abelnotes/core/notebook/page_transfer.dart';
+import 'package:abelnotes/core/providers/app_settings_provider.dart';
 import 'package:abelnotes/core/providers/canvas/asset_cache.dart';
 import 'package:abelnotes/core/providers/canvas/canvas_core.dart';
 import 'package:abelnotes/core/providers/canvas/disk_pages.dart';
@@ -202,8 +203,8 @@ class SyncPull {
     // doc comment) — local-only mode is signaled by isOffline, not null.
     if (syncService == null || syncService.isOffline) return null;
     final pullNotebookId = _state!.metadata.id;
-    // Nothing to pull for a notebook that was never meant to leave.
-    if (await _records.isLocalOnly(pullNotebookId)) return null;
+    // Nothing to pull for a notebook that is local-only or excluded by policy.
+    if (await _records.isSyncBlocked(pullNotebookId)) return null;
     // A diff against a baseline still loading would fetch every page.
     await _sync.baselineLoad;
     _alive();
@@ -917,12 +918,32 @@ class SyncPull {
   }
 
   Duration pullIntervalForIdle() {
+    final policy = _core.ref.read(appSettingsProvider).syncPolicy;
+    final baseInterval = policy.isInterval
+        ? policy.intervalDuration
+        : AppConfig.deltaPullInterval;
     if (_sync.consecutiveFailedPulls >= _failedPullsBackoff) {
       final shift =
           (_sync.consecutiveFailedPulls - _failedPullsBackoff).clamp(0, 10);
-      final ms = AppConfig.deltaPullInterval.inMilliseconds * (2 << shift);
+      final ms = baseInterval.inMilliseconds * (2 << shift);
       return Duration(
-          milliseconds: ms.clamp(0, _failedPullMaxInterval.inMilliseconds));
+          milliseconds: ms.clamp(
+              baseInterval.inMilliseconds,
+              _failedPullMaxInterval.inMilliseconds > baseInterval.inMilliseconds
+                  ? _failedPullMaxInterval.inMilliseconds
+                  : baseInterval.inMilliseconds));
+    }
+    if (policy.isInterval) {
+      // Honor the user's configured periodic sync cadence directly; only
+      // stretch in deep idle when the configured interval is shorter than
+      // the deep-idle cap so we never speed up past what the user asked for.
+      if (_sync.idlePullCount < deepIdleThreshold) {
+        return baseInterval;
+      }
+      final deepCap = SyncThrift.thrifty
+          ? _deepIdleThriftyInterval
+          : _deepIdleMaxInterval;
+      return baseInterval >= deepCap ? baseInterval : deepCap;
     }
     if (_sync.idlePullCount < idlePullThreshold) {
       return AppConfig.deltaPullInterval;

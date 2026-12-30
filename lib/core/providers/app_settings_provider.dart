@@ -11,9 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import 'package:abelnotes/core/services/pen_key_channel.dart';
 import 'package:abelnotes/core/platform/eink_display.dart';
+import 'package:abelnotes/core/sync/sync_policy.dart';
 import 'package:abelnotes/core/vault/local_vault.dart';
 
 export 'package:abelnotes/core/platform/eink_display.dart' show EinkSetting;
+export 'package:abelnotes/core/sync/sync_policy.dart'
+    show SyncFrequencyMode, SyncPolicy, SyncScopeMode;
 
 /// Library sort strategies.
 enum LibrarySortMode {
@@ -256,6 +259,14 @@ class AppSettings {
   /// the engine two sources of truth to reconcile.
   final String? syncBackend;
 
+  /// Per-device sync controls: global toggle, cadence, lifecycle triggers
+  /// and notebook scope. Defaults match the legacy real-time behavior.
+  final SyncPolicy syncPolicy;
+
+  /// Whether [notebookId] is eligible to sync under [syncPolicy].
+  bool allowsSyncForNotebook(String notebookId) =>
+      syncPolicy.allowsNotebook(notebookId, notebookFolderId);
+
   /// Tool the editor arms when a notebook is opened, by [CanvasTool.name].
   /// Null until the user picks one: the editor then starts with the pen.
   final String? lastTool;
@@ -311,6 +322,7 @@ class AppSettings {
     this.disabledModules = const {},
     this.lastTool,
     this.syncBackend,
+    this.syncPolicy = SyncPolicy.defaults,
     this.pageRail = false,
     this.localeCode = 'system',
   }) : _folderDoc = folderDoc;
@@ -375,6 +387,7 @@ class AppSettings {
     /// to local-only has to be expressible. Same trick as CanvasState's
     /// clear* flags.
     bool clearSyncBackend = false,
+    SyncPolicy? syncPolicy,
     bool? pageRail,
     String? localeCode,
   }) =>
@@ -421,6 +434,7 @@ class AppSettings {
         lastTool: lastTool ?? this.lastTool,
         syncBackend:
             clearSyncBackend ? null : (syncBackend ?? this.syncBackend),
+        syncPolicy: syncPolicy ?? this.syncPolicy,
         pageRail: pageRail ?? this.pageRail,
         localeCode: localeCode ?? this.localeCode,
       );
@@ -555,6 +569,7 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
         },
         lastTool: map['last_tool'] as String?,
         syncBackend: map['sync_backend'] as String?,
+        syncPolicy: SyncPolicy.fromJson(map['sync_policy']),
         pageRail: map['page_rail'] as bool? ?? false,
         localeCode: map['locale'] as String? ?? 'system',
       );
@@ -614,6 +629,8 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
         'modules_disabled': state.disabledModules.toList(),
         if (state.lastTool != null) 'last_tool': state.lastTool,
         if (state.syncBackend != null) 'sync_backend': state.syncBackend,
+        if (state.syncPolicy != SyncPolicy.defaults)
+          'sync_policy': state.syncPolicy.toJson(),
         'page_rail': state.pageRail,
         'locale': state.localeCode,
       })));
@@ -817,6 +834,18 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
     _persist();
   }
 
+  /// Updates the per-device sync policy (enabled toggle, frequency, triggers,
+  /// scope).
+  void setSyncPolicy(SyncPolicy policy) {
+    if (state.syncPolicy == policy) return;
+    state = state.copyWith(syncPolicy: policy);
+    _persist();
+  }
+
+  void updateSyncPolicy(SyncPolicy Function(SyncPolicy current) edit) {
+    setSyncPolicy(edit(state.syncPolicy));
+  }
+
   void setLastTool(String toolName) {
     if (state.lastTool == toolName) return;
     state = state.copyWith(lastTool: toolName);
@@ -876,11 +905,17 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
     final favs = Set<String>.from(state.favoriteNotebookIds)..remove(notebookId);
     final opened = Map<String, DateTime>.from(state.lastOpenedAt)..remove(notebookId);
     final doc = state.folderDoc.withAssignment(notebookId, null, _nowMs());
+    final policy = state.syncPolicy.scopeNotebookIds.contains(notebookId)
+        ? state.syncPolicy.copyWith(
+            scopeNotebookIds: Set<String>.from(state.syncPolicy.scopeNotebookIds)
+              ..remove(notebookId))
+        : state.syncPolicy;
     state = state.copyWith(
       favoriteNotebookIds: favs,
       lastOpenedAt: opened,
       folderDoc: doc,
       folderDirty: state.folderDirty || !identical(doc, state.folderDoc),
+      syncPolicy: policy,
     );
     _persist();
   }
@@ -906,8 +941,13 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
   }
 
   /// Deletes the folder; its notebooks stay in the library, unfiled.
-  void deleteFolder(String folderId) =>
-      _editFolders((d, now) => d.withFolderDeleted(folderId, now));
+  void deleteFolder(String folderId) {
+    _editFolders((d, now) => d.withFolderDeleted(folderId, now));
+    if (state.syncPolicy.scopeFolderIds.contains(folderId)) {
+      updateSyncPolicy((p) => p.copyWith(
+          scopeFolderIds: Set<String>.from(p.scopeFolderIds)..remove(folderId)));
+    }
+  }
 
   /// Assigns [notebookId] to [folderId], or unfiles it when null.
   void setNotebookFolder(String notebookId, String? folderId) => _editFolders(

@@ -13,14 +13,53 @@ extension CanvasSyncApi on CanvasNotifier {
   Future<void> flushPendingWork(
           {bool compact = false,
           int compactFrom = 1,
-          bool abandonPull = false}) =>
+          bool abandonPull = false,
+          bool? pushRemote}) =>
       _saveFlow.flushPendingWork(
-          compact: compact, compactFrom: compactFrom, abandonPull: abandonPull);
+          compact: compact,
+          compactFrom: compactFrom,
+          abandonPull: abandonPull,
+          pushRemote: pushRemote);
 
   void compactIfGateClosed() => _saveFlow.compactIfGateClosed();
 
   /// Back from a pause that stopped the pulls.
   void restartPullTimerIfNeeded() => _pullLoop.restartIfNeeded();
+
+  /// Explicitly sync the open notebook right now (push any pending edits,
+  /// then pull remote changes). Used by manual sync tap and reconnect flows.
+  Future<void> syncNow() async {
+    final st = _core.state;
+    if (st == null || _preview || _disposed) return;
+    if (await _records.isSyncBlocked(st.metadata.id)) return;
+    if (st.isDirty ||
+        _sync.pendingPageDeletes.isNotEmpty ||
+        _sync.pendingAssetDeletes.isNotEmpty) {
+      await save();
+      final pending = _sync.pendingRemoteSave;
+      if (pending != null) {
+        try {
+          await pending;
+        } catch (_) {}
+      }
+    }
+    if (_disposed || _core.state?.metadata.id != st.metadata.id) return;
+    await _pull.pullRemoteChanges();
+  }
+
+  /// Re-evaluates [keptLocal] and the periodic pull/push schedule after the
+  /// user changes [SyncPolicy] or notebook folder membership.
+  void refreshSyncPolicy() {
+    final st = _core.state;
+    if (st == null || _preview || _disposed) return;
+    final id = st.metadata.id;
+    unawaited(_records.isSyncBlocked(id).then((blocked) {
+      if (_disposed || _core.state?.metadata.id != id) return;
+      keptLocal.value =
+          blocked || (_ref.read(syncServiceProvider)?.isOffline ?? true);
+      _pullLoop.reconfigure();
+    }));
+  }
 
   void acceptRemoteChanges() => _merge.acceptRemoteChanges();
   void dismissRemoteChanges() => _merge.dismissRemoteChanges();

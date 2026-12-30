@@ -606,7 +606,11 @@ class _CanvasScreenState extends ConsumerState<CanvasScreen>
       // waiting on the network, and the OS can kill us any moment now.
       unawaited(ref.read(canvasProvider.notifier).persistLocalNow());
       final canvas = ref.read(canvasProvider);
-      if (canvas != null && canvas.isDirty && !_isSaving) {
+      final settings = ref.read(appSettingsProvider);
+      final allowRemoteOnClose = canvas != null &&
+          settings.syncPolicy.syncOnClose &&
+          settings.allowsSyncForNotebook(canvas.metadata.id);
+      if (allowRemoteOnClose && canvas.isDirty && !_isSaving) {
         _save(silent: true);
       }
 
@@ -616,7 +620,9 @@ class _CanvasScreenState extends ConsumerState<CanvasScreen>
       // closing right after a pull lost the downloaded pages ("chiudo riapro
       // e la sync ricomincia").
       unawaited(ref.read(canvasProvider.notifier).flushPendingWork(
-          compact: true, compactFrom: StrokeOps.pauseCompactFrom));
+          compact: true,
+          compactFrom: StrokeOps.pauseCompactFrom,
+          pushRemote: allowRemoteOnClose));
 
       // Detached = Flutter engine is shutting down. Release GPU textures
       // NOW so the Linux desktop build doesn't segfault at exit while

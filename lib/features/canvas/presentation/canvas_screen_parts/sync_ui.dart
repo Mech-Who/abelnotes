@@ -153,18 +153,19 @@ extension _CanvasScreenSyncUi on _CanvasScreenState {
   }
 
   void _startAutoSave() {
-    // Listen to canvas state: every transition into `isDirty=true` bumps the
-    // debounce timer. This saves after [_CanvasScreenState._autoSaveIdle] of inactivity, with a
-    // cap of [_CanvasScreenState._autoSaveMaxDelay] per burst.
+    // Listen to canvas content identity + `isDirty` (never panOffset/zoom so
+    // pan/zoom stays free of timer churn).
     //
-    // Subscribes to `isDirty` only — not the whole state — so the callback
-    // doesn't get invoked 60×/s during pan/zoom (each panOffset state.copyWith
-    // would otherwise fire the listener even though dirty was unchanged,
-    // costing real CPU on a 215-page notebook just to cancel + recreate
-    // Timers that nobody needed touched).
-    _autoSaveSub = ref.listenManual<bool>(
-      canvasProvider.select((s) => s?.isDirty ?? false),
-      (_, isDirty) {
+    // In real-time mode (default), firing saves locally AND pushes remotely.
+    // In interval / manual / disabled / out-of-scope modes, the 1.2s debounce
+    // only persists locally to disk so strokes are crash-safe without waking
+    // the network radio; remote pushes run on the configured interval or
+    // lifecycle triggers.
+    _autoSaveSub = ref.listenManual<(bool, Object?, Object?, Object?)>(
+      canvasProvider.select((s) =>
+          (s?.isDirty ?? false, s?.pages, s?.document, s?.metadata)),
+      (_, next) {
+        final isDirty = next.$1;
         if (!isDirty) {
           // Clean state; cancel any pending save.
           _wasDirty = false;
@@ -201,6 +202,17 @@ extension _CanvasScreenSyncUi on _CanvasScreenState {
           Timer(const Duration(milliseconds: 600), _triggerAutoSave);
       return;
     }
+    final settings = ref.read(appSettingsProvider);
+    final realtimeRemote = settings.syncPolicy.isRealtime &&
+        settings.allowsSyncForNotebook(state.metadata.id);
+    if (!realtimeRemote) {
+      // Decoupled path: persist to local store only, no remote upload.
+      // Reset _wasDirty so the next edit starts a fresh max-wait burst.
+      _wasDirty = false;
+      _autoSaveMaxWait?.cancel();
+      unawaited(ref.read(canvasProvider.notifier).persistLocalNow());
+      return;
+    }
     if (_isSaving) {
       // The running save may wait minutes on the network: keep the disk
       // current meanwhile and come back, instead of dropping this tick.
@@ -218,8 +230,15 @@ extension _CanvasScreenSyncUi on _CanvasScreenState {
   /// autosave again: schedule the next attempt here.
   void _rearmAutoSaveIfStillDirty() {
     if (!mounted || _closing) return;
-    final dirty = ref.read(canvasProvider)?.isDirty ?? false;
+    final state = ref.read(canvasProvider);
+    final dirty = state?.isDirty ?? false;
     if (!dirty) {
+      _stuckSaves = 0;
+      return;
+    }
+    final settings = ref.read(appSettingsProvider);
+    if (!settings.syncPolicy.isRealtime ||
+        !settings.allowsSyncForNotebook(state!.metadata.id)) {
       _stuckSaves = 0;
       return;
     }

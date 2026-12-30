@@ -1,6 +1,8 @@
 // The editor's top bar wired to the notebook: title, page count, undo and
 // redo, sync state and the input-mode toggles. Rebuilds only for those.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -111,7 +113,9 @@ class EditorTopBar extends ConsumerWidget {
               ? () => explainLocalOnly(context,
                   serverless:
                       ref.read(syncServiceProvider)?.isOffline ?? true)
-              : null,
+              : (!notifier.isPreview
+                  ? () => unawaited(notifier.syncNow())
+                  : null),
           onBack: onBack,
           onUndo: () => notifier.undo(),
           onRedo: () => notifier.redo(),

@@ -4823,4 +4823,85 @@ class AppLocalizationsZh extends AppLocalizations {
   String rvToCheck(int count) {
     return '$count 处待检查';
   }
+
+  @override
+  String get setSyncPolicyTitle => '同步频率与范围';
+
+  @override
+  String get setSyncEnabled => '启用同步';
+
+  @override
+  String get setSyncEnabledSub => '关闭后将暂停所有远程同步，但会保留已连接的账号，所有修改仅保存在本地。';
+
+  @override
+  String get setSyncFrequency => '同步频率';
+
+  @override
+  String get setSyncFrequencySub => '控制编辑时的网络同步节奏；本地自动保存始终保持即时，防止丢失笔画。';
+
+  @override
+  String get setSyncFreqRealtime => '实时（默认）';
+
+  @override
+  String get setSyncFreqInterval => '定时';
+
+  @override
+  String get setSyncFreqManual => '仅手动';
+
+  @override
+  String get setSyncIntervalSeconds => '同步间隔（秒）';
+
+  @override
+  String get setSyncIntervalSecondsSub =>
+      '每隔指定秒数合并同步一次（1–3600 秒），可显著降低设备功耗与发热。';
+
+  @override
+  String get setSyncIntervalUnit => '秒';
+
+  @override
+  String get setSyncOnOpen => '打开或重新打开笔记时同步';
+
+  @override
+  String get setSyncOnOpenSub => '进入笔记时立即拉取远端更新并补传未上传的修改。';
+
+  @override
+  String get setSyncOnClose => '关闭、退出或切后台时同步';
+
+  @override
+  String get setSyncOnCloseSub => '离开当前笔记或应用退至后台时，将未同步的修改上传一次。';
+
+  @override
+  String get setSyncOnReconnect => '重连或恢复前台时同步';
+
+  @override
+  String get setSyncOnReconnectSub => '网络恢复或回到应用前台时立即同步一次。';
+
+  @override
+  String get setSyncScope => '同步范围';
+
+  @override
+  String get setSyncScopeSub => '选择此设备参与远程同步的笔记范围；范围外的笔记仅保存在本地，不会被远端覆盖或清理。';
+
+  @override
+  String get setSyncScopeAll => '全部笔记';
+
+  @override
+  String get setSyncScopeFolders => '指定文件夹';
+
+  @override
+  String get setSyncScopeNotebooks => '指定笔记';
+
+  @override
+  String get setSyncScopeUnfiled => '未归类笔记';
+
+  @override
+  String get setSyncScopeEmptyFolders => '暂无文件夹。';
+
+  @override
+  String get setSyncScopeEmptyNotebooks => '暂无本地笔记。';
+
+  @override
+  String setSyncScopeSelectedCount(int count) {
+    return '已选 $count 项';
+  }
 }

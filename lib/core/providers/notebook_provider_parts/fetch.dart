@@ -264,6 +264,9 @@ extension NotebookListFetch on NotebookListNotifier {
           await Future.delayed(const Duration(milliseconds: 500));
         }
         if (!mounted) return;
+        final settings = _ref.read(appSettingsProvider);
+        if (!settings.syncPolicy.enabled) return;
+        if (!settings.allowsSyncForNotebook(n.id)) continue;
         final sync = _ref.read(syncServiceProvider);
         if (sync == null || sync.isOffline) return;
         if (!await SyncThrift.canDownloadAhead() || !mounted) return;

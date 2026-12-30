@@ -5085,4 +5085,92 @@ class AppLocalizationsDe extends AppLocalizations {
   String rvToCheck(int count) {
     return '$count zu prüfen';
   }
+
+  @override
+  String get setSyncPolicyTitle => 'Frequenza e ambito di sincronizzazione';
+
+  @override
+  String get setSyncEnabled => 'Abilita sincronizzazione';
+
+  @override
+  String get setSyncEnabledSub =>
+      'Disattiva per sospendere tutta la sincronizzazione remota senza disconnettere l\'account. Le modifiche restano salvate in locale.';
+
+  @override
+  String get setSyncFrequency => 'Frequenza di sincronizzazione';
+
+  @override
+  String get setSyncFrequencySub =>
+      'Controlla la cadenza di rete durante la scrittura. Il salvataggio locale resta immediato.';
+
+  @override
+  String get setSyncFreqRealtime => 'Tempo reale';
+
+  @override
+  String get setSyncFreqInterval => 'Intervallo';
+
+  @override
+  String get setSyncFreqManual => 'Solo manuale';
+
+  @override
+  String get setSyncIntervalSeconds =>
+      'Intervallo di sincronizzazione (secondi)';
+
+  @override
+  String get setSyncIntervalSecondsSub =>
+      'Raggruppa le modifiche e sincronizza ogni N secondi (1–3600 s) per ridurre consumo batteria e calore.';
+
+  @override
+  String get setSyncIntervalUnit => 's';
+
+  @override
+  String get setSyncOnOpen => 'Sincronizza all\'apertura del taccuino';
+
+  @override
+  String get setSyncOnOpenSub =>
+      'Scarica le modifiche remote e invia quelle in sospeso quando apri o riapri un taccuino.';
+
+  @override
+  String get setSyncOnClose => 'Sincronizza alla chiusura o in background';
+
+  @override
+  String get setSyncOnCloseSub =>
+      'Invia le modifiche non sincronizzate quando esci dal taccuino o metti l\'app in background.';
+
+  @override
+  String get setSyncOnReconnect => 'Sincronizza alla riconnessione o ripresa';
+
+  @override
+  String get setSyncOnReconnectSub =>
+      'Sincronizza una volta quando torna la connessione o l\'app torna in primo piano.';
+
+  @override
+  String get setSyncScope => 'Ambito di sincronizzazione';
+
+  @override
+  String get setSyncScopeSub =>
+      'Scegli quali taccuini sincronizzare su questo dispositivo. Quelli esclusi restano solo in locale.';
+
+  @override
+  String get setSyncScopeAll => 'Tutti';
+
+  @override
+  String get setSyncScopeFolders => 'Cartelle';
+
+  @override
+  String get setSyncScopeNotebooks => 'Taccuini';
+
+  @override
+  String get setSyncScopeUnfiled => 'Senza cartella';
+
+  @override
+  String get setSyncScopeEmptyFolders => 'Nessuna cartella creata.';
+
+  @override
+  String get setSyncScopeEmptyNotebooks => 'Nessun taccuino disponibile.';
+
+  @override
+  String setSyncScopeSelectedCount(int count) {
+    return '$count selezionati';
+  }
 }
