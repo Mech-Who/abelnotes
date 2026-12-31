@@ -422,7 +422,7 @@ class CanvasNotifier extends StateNotifier<CanvasState?> implements CanvasCore {
       final settings = _ref.read(appSettingsProvider);
       if (settings.syncPolicy.syncOnReconnect &&
           settings.allowsSyncForNotebook(state!.metadata.id)) {
-        _push.retryUnpushed(forceSave: true);
+        _push.retryUnpushed();
         unawaited(_pull.pullRemoteChanges().catchError((Object _) {}));
       }
     });

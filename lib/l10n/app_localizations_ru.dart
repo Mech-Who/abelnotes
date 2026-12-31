@@ -5209,90 +5209,90 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get setSyncPolicyTitle => 'Frequenza e ambito di sincronizzazione';
+  String get setSyncPolicyTitle => 'Расписание и область синхронизации';
 
   @override
-  String get setSyncEnabled => 'Abilita sincronizzazione';
+  String get setSyncEnabled => 'Включить синхронизацию';
 
   @override
   String get setSyncEnabledSub =>
-      'Disattiva per sospendere tutta la sincronizzazione remota senza disconnettere l\'account. Le modifiche restano salvate in locale.';
+      'Отключите, чтобы приостановить всю удалённую синхронизацию без выхода из аккаунта. Изменения продолжат сохраняться локально.';
 
   @override
-  String get setSyncFrequency => 'Frequenza di sincronizzazione';
+  String get setSyncFrequency => 'Частота синхронизации';
 
   @override
   String get setSyncFrequencySub =>
-      'Controlla la cadenza di rete durante la scrittura. Il salvataggio locale resta immediato.';
+      'Управляет частотой сетевой синхронизации при редактировании. Локальное сохранение остаётся мгновенным, чтобы штрихи не терялись.';
 
   @override
-  String get setSyncFreqRealtime => 'Tempo reale';
+  String get setSyncFreqRealtime => 'В реальном времени';
 
   @override
-  String get setSyncFreqInterval => 'Intervallo';
+  String get setSyncFreqInterval => 'По интервалу';
 
   @override
-  String get setSyncFreqManual => 'Solo manuale';
+  String get setSyncFreqManual => 'Только вручную';
 
   @override
-  String get setSyncIntervalSeconds =>
-      'Intervallo di sincronizzazione (secondi)';
+  String get setSyncIntervalSeconds => 'Интервал синхронизации (секунды)';
 
   @override
   String get setSyncIntervalSecondsSub =>
-      'Raggruppa le modifiche e sincronizza ogni N secondi (1–3600 s) per ridurre consumo batteria e calore.';
+      'Объединяет изменения и синхронизирует каждые N секунд (1–3600 с), снижая расход батареи и нагрев устройства.';
 
   @override
-  String get setSyncIntervalUnit => 's';
+  String get setSyncIntervalUnit => 'с';
 
   @override
-  String get setSyncOnOpen => 'Sincronizza all\'apertura del taccuino';
+  String get setSyncOnOpen => 'Синхронизировать при открытии блокнота';
 
   @override
   String get setSyncOnOpenSub =>
-      'Scarica le modifiche remote e invia quelle in sospeso quando apri o riapri un taccuino.';
+      'Загружает удалённые обновления и отправляет ожидающие изменения при открытии или повторном открытии блокнота.';
 
   @override
-  String get setSyncOnClose => 'Sincronizza alla chiusura o in background';
+  String get setSyncOnClose => 'Синхронизировать при закрытии или сворачивании';
 
   @override
   String get setSyncOnCloseSub =>
-      'Invia le modifiche non sincronizzate quando esci dal taccuino o metti l\'app in background.';
+      'Отправляет несинхронизированные изменения при выходе из блокнота или переключении приложения в фон.';
 
   @override
-  String get setSyncOnReconnect => 'Sincronizza alla riconnessione o ripresa';
+  String get setSyncOnReconnect =>
+      'Синхронизировать при переподключении или возврате';
 
   @override
   String get setSyncOnReconnectSub =>
-      'Sincronizza una volta quando torna la connessione o l\'app torna in primo piano.';
+      'Выполняет синхронизацию один раз при восстановлении сети или возврате приложения на передний план.';
 
   @override
-  String get setSyncScope => 'Ambito di sincronizzazione';
+  String get setSyncScope => 'Область синхронизации';
 
   @override
   String get setSyncScopeSub =>
-      'Scegli quali taccuini sincronizzare su questo dispositivo. Quelli esclusi restano solo in locale.';
+      'Выберите, какие блокноты синхронизировать на этом устройстве. Исключённые блокноты остаются локальными и не удаляются удалённой синхронизацией.';
 
   @override
-  String get setSyncScopeAll => 'Tutti';
+  String get setSyncScopeAll => 'Все';
 
   @override
-  String get setSyncScopeFolders => 'Cartelle';
+  String get setSyncScopeFolders => 'Папки';
 
   @override
-  String get setSyncScopeNotebooks => 'Taccuini';
+  String get setSyncScopeNotebooks => 'Блокноты';
 
   @override
-  String get setSyncScopeUnfiled => 'Senza cartella';
+  String get setSyncScopeUnfiled => 'Без папки';
 
   @override
-  String get setSyncScopeEmptyFolders => 'Nessuna cartella creata.';
+  String get setSyncScopeEmptyFolders => 'Папок пока нет.';
 
   @override
-  String get setSyncScopeEmptyNotebooks => 'Nessun taccuino disponibile.';
+  String get setSyncScopeEmptyNotebooks => 'Нет доступных блокнотов.';
 
   @override
   String setSyncScopeSelectedCount(int count) {
-    return '$count selezionati';
+    return 'Выбрано: $count';
   }
 }

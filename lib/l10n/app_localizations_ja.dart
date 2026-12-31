@@ -4880,90 +4880,88 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get setSyncPolicyTitle => 'Frequenza e ambito di sincronizzazione';
+  String get setSyncPolicyTitle => '同期スケジュールと範囲';
 
   @override
-  String get setSyncEnabled => 'Abilita sincronizzazione';
+  String get setSyncEnabled => '同期を有効にする';
 
   @override
   String get setSyncEnabledSub =>
-      'Disattiva per sospendere tutta la sincronizzazione remota senza disconnettere l\'account. Le modifiche restano salvate in locale.';
+      'オフにするとアカウント接続を維持したままリモート同期をすべて一時停止します。編集内容はローカルに保存されます。';
 
   @override
-  String get setSyncFrequency => 'Frequenza di sincronizzazione';
+  String get setSyncFrequency => '同期頻度';
 
   @override
   String get setSyncFrequencySub =>
-      'Controlla la cadenza di rete durante la scrittura. Il salvataggio locale resta immediato.';
+      '編集時のネットワーク同期の頻度を制御します。ローカル保存は常に即時に行われ、ストロークが失われることはありません。';
 
   @override
-  String get setSyncFreqRealtime => 'Tempo reale';
+  String get setSyncFreqRealtime => 'リアルタイム';
 
   @override
-  String get setSyncFreqInterval => 'Intervallo';
+  String get setSyncFreqInterval => '定期';
 
   @override
-  String get setSyncFreqManual => 'Solo manuale';
+  String get setSyncFreqManual => '手動のみ';
 
   @override
-  String get setSyncIntervalSeconds =>
-      'Intervallo di sincronizzazione (secondi)';
+  String get setSyncIntervalSeconds => '同期間隔（秒）';
 
   @override
   String get setSyncIntervalSecondsSub =>
-      'Raggruppa le modifiche e sincronizza ogni N secondi (1–3600 s) per ridurre consumo batteria e calore.';
+      '編集をまとめて N 秒ごと（1〜3600 秒）に同期し、バッテリー消費と発熱を抑えます。';
 
   @override
-  String get setSyncIntervalUnit => 's';
+  String get setSyncIntervalUnit => '秒';
 
   @override
-  String get setSyncOnOpen => 'Sincronizza all\'apertura del taccuino';
+  String get setSyncOnOpen => 'ノートを開くときに同期';
 
   @override
   String get setSyncOnOpenSub =>
-      'Scarica le modifiche remote e invia quelle in sospeso quando apri o riapri un taccuino.';
+      'ノートを開く、または再度開くときにリモート更新を取得し、未送信の変更をアップロードします。';
 
   @override
-  String get setSyncOnClose => 'Sincronizza alla chiusura o in background';
+  String get setSyncOnClose => '閉じるとき・バックグラウンド時に同期';
 
   @override
-  String get setSyncOnCloseSub =>
-      'Invia le modifiche non sincronizzate quando esci dal taccuino o metti l\'app in background.';
+  String get setSyncOnCloseSub => 'ノートを閉じるときや別アプリへ切り替えるときに、未同期の変更をアップロードします。';
 
   @override
-  String get setSyncOnReconnect => 'Sincronizza alla riconnessione o ripresa';
+  String get setSyncOnReconnect => '再接続・復帰時に同期';
 
   @override
   String get setSyncOnReconnectSub =>
-      'Sincronizza una volta quando torna la connessione o l\'app torna in primo piano.';
+      'ネットワークが復旧したときやアプリがフォアグラウンドに戻ったときに一度同期します。';
 
   @override
-  String get setSyncScope => 'Ambito di sincronizzazione';
+  String get setSyncScope => '同期範囲';
 
   @override
   String get setSyncScopeSub =>
-      'Scegli quali taccuini sincronizzare su questo dispositivo. Quelli esclusi restano solo in locale.';
+      'この端末で同期するノートを選択します。対象外のノートはローカルのみに保持され、リモート同期で削除されることはありません。';
 
   @override
-  String get setSyncScopeAll => 'Tutti';
+  String get setSyncScopeAll => 'すべて';
 
   @override
-  String get setSyncScopeFolders => 'Cartelle';
+  String get setSyncScopeFolders => 'フォルダ';
 
   @override
-  String get setSyncScopeNotebooks => 'Taccuini';
+  String get setSyncScopeNotebooks => 'ノート';
 
   @override
-  String get setSyncScopeUnfiled => 'Senza cartella';
+  String get setSyncScopeUnfiled => '未分類のノート';
 
   @override
-  String get setSyncScopeEmptyFolders => 'Nessuna cartella creata.';
+  String get setSyncScopeEmptyFolders => 'フォルダがまだありません。';
 
   @override
-  String get setSyncScopeEmptyNotebooks => 'Nessun taccuino disponibile.';
+  String get setSyncScopeEmptyNotebooks => '利用可能なノートがありません。';
 
   @override
   String setSyncScopeSelectedCount(int count) {
-    return '$count selezionati';
+    return '$count 件選択中';
   }
 }

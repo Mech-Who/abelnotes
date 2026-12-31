@@ -5069,90 +5069,89 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get setSyncPolicyTitle => 'Frequenza e ambito di sincronizzazione';
+  String get setSyncPolicyTitle => 'Frecuencia y ámbito de sincronización';
 
   @override
-  String get setSyncEnabled => 'Abilita sincronizzazione';
+  String get setSyncEnabled => 'Activar sincronización';
 
   @override
   String get setSyncEnabledSub =>
-      'Disattiva per sospendere tutta la sincronizzazione remota senza disconnettere l\'account. Le modifiche restano salvate in locale.';
+      'Desactívala para pausar toda la sincronización remota sin desconectar tu cuenta. Los cambios siguen guardándose en local.';
 
   @override
-  String get setSyncFrequency => 'Frequenza di sincronizzazione';
+  String get setSyncFrequency => 'Frecuencia de sincronización';
 
   @override
   String get setSyncFrequencySub =>
-      'Controlla la cadenza di rete durante la scrittura. Il salvataggio locale resta immediato.';
+      'Controla con qué frecuencia se sincronizan los cambios por red. El guardado local sigue siendo inmediato para no perder trazos.';
 
   @override
-  String get setSyncFreqRealtime => 'Tempo reale';
+  String get setSyncFreqRealtime => 'Tiempo real';
 
   @override
-  String get setSyncFreqInterval => 'Intervallo';
+  String get setSyncFreqInterval => 'Intervalo';
 
   @override
-  String get setSyncFreqManual => 'Solo manuale';
+  String get setSyncFreqManual => 'Solo manual';
 
   @override
-  String get setSyncIntervalSeconds =>
-      'Intervallo di sincronizzazione (secondi)';
+  String get setSyncIntervalSeconds => 'Intervalo de sincronización (segundos)';
 
   @override
   String get setSyncIntervalSecondsSub =>
-      'Raggruppa le modifiche e sincronizza ogni N secondi (1–3600 s) per ridurre consumo batteria e calore.';
+      'Agrupa cambios y sincroniza cada N segundos (1–3600 s) para reducir el consumo de batería y el calor.';
 
   @override
   String get setSyncIntervalUnit => 's';
 
   @override
-  String get setSyncOnOpen => 'Sincronizza all\'apertura del taccuino';
+  String get setSyncOnOpen => 'Sincronizar al abrir un cuaderno';
 
   @override
   String get setSyncOnOpenSub =>
-      'Scarica le modifiche remote e invia quelle in sospeso quando apri o riapri un taccuino.';
+      'Descarga actualizaciones remotas y sube cambios pendientes al abrir o volver a abrir un cuaderno.';
 
   @override
-  String get setSyncOnClose => 'Sincronizza alla chiusura o in background';
+  String get setSyncOnClose => 'Sincronizar al cerrar o pasar a segundo plano';
 
   @override
   String get setSyncOnCloseSub =>
-      'Invia le modifiche non sincronizzate quando esci dal taccuino o metti l\'app in background.';
+      'Sube los cambios sin sincronizar al salir de un cuaderno o cambiar de aplicación.';
 
   @override
-  String get setSyncOnReconnect => 'Sincronizza alla riconnessione o ripresa';
+  String get setSyncOnReconnect => 'Sincronizar al reconectar o reanudar';
 
   @override
   String get setSyncOnReconnectSub =>
-      'Sincronizza una volta quando torna la connessione o l\'app torna in primo piano.';
+      'Sincroniza una vez cuando vuelve la conexión o la aplicación vuelve a primer plano.';
 
   @override
-  String get setSyncScope => 'Ambito di sincronizzazione';
+  String get setSyncScope => 'Ámbito de sincronización';
 
   @override
   String get setSyncScopeSub =>
-      'Scegli quali taccuini sincronizzare su questo dispositivo. Quelli esclusi restano solo in locale.';
+      'Elige qué cuadernos se sincronizan en este dispositivo. Los excluidos permanecen locales y la sincronización remota nunca los elimina.';
 
   @override
-  String get setSyncScopeAll => 'Tutti';
+  String get setSyncScopeAll => 'Todos';
 
   @override
-  String get setSyncScopeFolders => 'Cartelle';
+  String get setSyncScopeFolders => 'Carpetas';
 
   @override
-  String get setSyncScopeNotebooks => 'Taccuini';
+  String get setSyncScopeNotebooks => 'Cuadernos';
 
   @override
-  String get setSyncScopeUnfiled => 'Senza cartella';
+  String get setSyncScopeUnfiled => 'Sin carpeta';
 
   @override
-  String get setSyncScopeEmptyFolders => 'Nessuna cartella creata.';
+  String get setSyncScopeEmptyFolders => 'Aún no hay carpetas.';
 
   @override
-  String get setSyncScopeEmptyNotebooks => 'Nessun taccuino disponibile.';
+  String get setSyncScopeEmptyNotebooks => 'No hay cuadernos disponibles.';
 
   @override
   String setSyncScopeSelectedCount(int count) {
-    return '$count selezionati';
+    return '$count seleccionados';
   }
 }

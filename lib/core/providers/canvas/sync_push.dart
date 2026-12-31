@@ -83,7 +83,7 @@ class SyncPush {
 
   /// Re-runs the save for what a failed upload left behind. A failed save
   /// clears isDirty, so nothing else would retry until the next edit.
-  void retryUnpushed({bool forceSave = false}) {
+  void retryUnpushed() {
     _sync.remoteRetryTimer?.cancel();
     _sync.remoteRetryTimer = null;
     final st = state;
@@ -93,7 +93,7 @@ class SyncPush {
     if (!st.isDirty) {
       state = st.copyWith(isDirty: true); // the editor autosaves on this edge
     }
-    if (forceSave || !settings.syncPolicy.isRealtime) {
+    if (!settings.syncPolicy.isRealtime) {
       unawaited(_requestSave().catchError((Object _) {}));
     }
   }
@@ -142,7 +142,7 @@ class SyncPush {
     if (_sync.consecutiveSyncFailures > 0) {
       _sync.consecutiveSyncFailures = 0;
       if (policy.syncOnReconnect) {
-        retryUnpushed(forceSave: true);
+        retryUnpushed();
       }
     }
     if (wasFailing) _status.recompute();
