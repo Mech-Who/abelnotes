@@ -710,6 +710,31 @@ class File extends FileSystemEntity {
 
   Stream<List<int>> openRead([int? start, int? end]) => Stream.fromFuture(
       _fs.load(path).then((b) => b.sublist(start ?? 0, end)));
+
+  io.IOSink openWrite({
+    io.FileMode mode = io.FileMode.write,
+    Encoding encoding = utf8,
+  }) =>
+      io.IOSink(_WebFileSinkConsumer(this, mode), encoding: encoding);
+}
+
+class _WebFileSinkConsumer implements StreamConsumer<List<int>> {
+  _WebFileSinkConsumer(this._file, this._mode);
+  final File _file;
+  final io.FileMode _mode;
+  final BytesBuilder _buffer = BytesBuilder(copy: false);
+
+  @override
+  Future<void> addStream(Stream<List<int>> stream) async {
+    await for (final chunk in stream) {
+      _buffer.add(chunk);
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _file.writeAsBytes(_buffer.takeBytes(), mode: _mode);
+  }
 }
 
 class Directory extends FileSystemEntity {
